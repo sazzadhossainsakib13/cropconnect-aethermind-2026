@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  --cc-forest: #176B3A;
+  --cc-forest-dark: #103B2A;
+  --cc-leaf: #65A66F;
+  --cc-canvas: #F7F9F5;
+  --cc-surface: #FFFFFF;
+  --cc-ink: #173326;
+  --cc-gold: #D9A441;
+  --cc-border: #D7E2D8;
+  --cc-muted: #4A6355;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--cc-canvas);
+    color: var(--cc-ink);
+    font-family:
+      "Plus Jakarta Sans",
+      "Hind Siliguri",
+      "Noto Sans Bengali",
+      "Segoe UI",
+      system-ui,
+      -apple-system,
+      sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--cc-ink);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom accessible focus ring */
+@layer utilities {
+  .focus-ring {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176B3A];
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

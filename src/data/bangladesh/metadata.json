@@ -1,0 +1,32 @@
+{
+  "source": "nuhil/bangladesh-geocode (BBS / UN OCHA HDX COD-AB)",
+  "sourceUrl": "https://github.com/nuhil/bangladesh-geocode",
+  "license": "MIT (repository) / CC BY-IGO (BBS COD-AB upstream)",
+  "retrievedAt": "2026-11-11",
+  "counts": {
+    "divisions": 8,
+    "districts": 64,
+    "upazilas": 495,
+    "cityCorporations": 12,
+    "subdistrictsTotal": 507,
+    "unions": 4540
+  },
+  "integrity": {
+    "uniqueDivisionIds": true,
+    "uniqueDistrictIds": true,
+    "uniqueSubdistrictIds": true,
+    "uniqueUnionIds": true,
+    "orphanDistricts": 0,
+    "orphanSubdistricts": 0,
+    "orphanUnions": 0,
+    "upazilasWithoutUnionRecords": 6,
+    "upazilasWithoutUnionSamples": [
+      "Guimara",
+      "Naldanga",
+      "Eidgaon",
+      "Madhyanagar",
+      "Dasar",
+      "Shayestaganj"
+    ]
+  }
+}
