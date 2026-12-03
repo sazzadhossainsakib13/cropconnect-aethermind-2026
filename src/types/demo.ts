@@ -2,6 +2,8 @@ import type { BdLocationSelection } from "@/types/geo";
 
 export type Language = "en" | "bn";
 
+export type DemoRole = "farmer" | "equipment_owner" | "customer";
+
 export interface BilingualText {
   en: string;
   bn: string;
@@ -40,6 +42,26 @@ export interface FarmerProfile {
   farmSizeDecimal: number;
   primaryCrop: CropId;
   cooperativeNote: BilingualText;
+  sampleBadge: BilingualText;
+}
+
+export interface EquipmentOwnerProfile {
+  id: string;
+  name: BilingualText;
+  businessName: BilingualText;
+  roleLabel: BilingualText;
+  location: BilingualText;
+  fleetSummary: BilingualText;
+  sampleBadge: BilingualText;
+}
+
+export interface CustomerProfile {
+  id: string;
+  name: BilingualText;
+  organization: BilingualText;
+  roleLabel: BilingualText;
+  location: BilingualText;
+  procurementFocus: BilingualText;
   sampleBadge: BilingualText;
 }
 
@@ -138,6 +160,40 @@ export interface EquipmentItem {
   availabilityStatus: "available" | "tentative" | "limited";
   specsSummary: BilingualText;
   calendarSlots: EquipmentCalendarSlot[];
+}
+
+export interface EquipmentBookingRequest {
+  id: string;
+  equipmentId: string;
+  equipmentName: BilingualText;
+  farmerName: BilingualText;
+  location: BilingualText;
+  requestedDate: string;
+  purpose: BilingualText;
+  illustrativeFeeBdt: number;
+  status: "pending" | "approved" | "declined";
+}
+
+export interface EquipmentRentalHistoryItem {
+  id: string;
+  equipmentName: BilingualText;
+  farmerName: BilingualText;
+  date: string;
+  duration: BilingualText;
+  hypotheticalEarningBdt: number;
+  statusLabel: BilingualText;
+}
+
+export interface CustomerPurchaseRequest {
+  id: string;
+  listingId: string;
+  cropTitle: BilingualText;
+  farmerName: BilingualText;
+  quantityKg: number;
+  offeredPricePerKg: number;
+  deliveryLocation: string;
+  status: "pending" | "sample_confirmed";
+  createdAtLabel: string;
 }
 
 export interface GuidedStepInfo {

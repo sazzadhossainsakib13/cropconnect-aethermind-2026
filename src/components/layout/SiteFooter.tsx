@@ -64,18 +64,34 @@ export function SiteFooter() {
               </li>
               <li>
                 <Link
-                  href="/how-it-works"
+                  href="/login"
                   className="rounded hover:text-white focus-ring"
                 >
-                  {tText(UI_COPY.nav.howItWorks, language)}
+                  {tText(UI_COPY.nav.login, language)}
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/impact"
+                  href="/login/farmer"
                   className="rounded hover:text-white focus-ring"
                 >
-                  {tText(UI_COPY.nav.impact, language)}
+                  {language === "bn" ? "কৃষক ডেমো লগইন" : "Farmer Demo Login"}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/login/equipment-owner"
+                  className="rounded hover:text-white focus-ring"
+                >
+                  {language === "bn" ? "যন্ত্রপাতি মালিক লগইন" : "Equipment Owner Login"}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/login/customer"
+                  className="rounded hover:text-white focus-ring"
+                >
+                  {language === "bn" ? "ক্রেতা / কাস্টমার লগইন" : "Marketplace Customer Login"}
                 </Link>
               </li>
             </ul>

@@ -83,11 +83,11 @@ const SCENES: JudgeSceneMeta[] = [
   },
   {
     num: 6,
-    title: { en: "6. Coordinate & Impact", bn: "৬. সমন্বয় ও প্রভাব" },
+    title: { en: "6. Coordinate & Next Steps", bn: "৬. সমন্বয় ও পরবর্তী ধাপ" },
     durationHint: "~15s",
     pitchTip: {
-      en: "Close with buyer & equipment slot previews, transaction coordination, and honest SDG 2.3 future KPIs.",
-      bn: "ক্রেতা ও যন্ত্রপাতি স্লট প্রিভিউ এবং এসডিজি ২.৩ ভবিষ্যৎ প্রভাব সূচক দিয়ে শেষ করুন।",
+      en: "Close with buyer & equipment slot previews, transaction coordination, and role-based dashboard entry.",
+      bn: "ক্রেতা ও যন্ত্রপাতি স্লট প্রিভিউ এবং ভূমিকা-ভিত্তিক ড্যাশবোর্ড দিয়ে শেষ করুন।",
     },
   },
 ];
@@ -479,8 +479,8 @@ export function JudgeDemoView() {
           <div className="space-y-6">
             <h2 className="text-2xl font-bold text-[#103B2A]">
               {language === "bn"
-                ? "ধাপ ৬: ক্রেতা ও যন্ত্রপাতি সমন্বয় এবং ভবিষ্যৎ প্রভাব"
-                : "Scene 6: Coordinate Execution & Future Impact Measurement"}
+                ? "ধাপ ৬: ক্রেতা ও যন্ত্রপাতি সমন্বয় এবং ড্যাশবোর্ড প্রবেশ"
+                : "Scene 6: Coordinate Execution & Explore Role Dashboards"}
             </h2>
 
             <div className="grid gap-5 md:grid-cols-3">
@@ -535,31 +535,31 @@ export function JudgeDemoView() {
               <div className="rounded-xl border border-[#D7E2D8] bg-[#103B2A] p-5 text-white">
                 <div className="flex items-center gap-2 text-xs font-bold text-[#D9A441]">
                   <Target className="h-4 w-4" aria-hidden="true" />
-                  Future Impact KPIs (SDG 2.3)
+                  Coordinated Outcome Preview
                 </div>
                 <ul className="mt-3 space-y-1.5 text-xs text-[#DCE8DF]">
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#65A66F]" aria-hidden="true" />
-                    Farmer net earnings per kg
+                    Net return visibility before harvest
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#65A66F]" aria-hidden="true" />
-                    Completed buyer pickup fulfillment
+                    Buyer pickup slot alignment
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#65A66F]" aria-hidden="true" />
-                    Equipment slot completion rate
+                    Equipment schedule confirmation
                   </li>
                 </ul>
                 <p className="mt-3 text-[11px] text-[#D9A441]">
-                  Status: Field validation pending (no fabricated results).
+                  Simulated product flow — ready to try per user role.
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#9FD0B2] bg-[#E6F4EC] p-4">
               <p className="text-xs font-medium text-[#103B2A]">
-                Walkthrough complete! Explore the full AI Intelligence Center or Impact & Unit Economics page next.
+                Walkthrough complete! Explore the AI Intelligence Center or sign into one of the three role dashboards.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Link
@@ -570,10 +570,10 @@ export function JudgeDemoView() {
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/impact"
+                  href="/login"
                   className="inline-flex min-h-[38px] items-center rounded-lg border border-[#176B3A] bg-white px-3.5 py-2 text-xs font-semibold text-[#176B3A] hover:bg-[#F7F9F5] focus-ring"
                 >
-                  Impact & Business Model
+                  Open Role Login
                 </Link>
               </div>
             </div>

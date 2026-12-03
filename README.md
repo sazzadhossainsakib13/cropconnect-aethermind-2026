@@ -78,10 +78,17 @@ npm run build
 
 | Route | Description |
 | :--- | :--- |
-| `/` | Product landing page: hero, coordination problem, 4-part AI system, harvest journey, Plan A/B preview, group selling, equipment, target users, business model, SDG 2.3 |
-| `/demo/judge` | **90-Second Guided Product Walkthrough**: 6-scene walkthrough (`Problem → Harvest Plan → Explainable AI → Compare Plans → Group Selling → Coordinate & Impact`) |
+| `/` | Product landing page: hero, coordination problem, 4-part AI system, harvest journey, Plan A/B preview, group selling, equipment, target users, and role portals |
+| `/login` | Unified Role Selection page (`Farmer`, `Equipment Owner`, `Marketplace Customer`) |
+| `/login/farmer` | Simulated Farmer demo login → `/dashboard/farmer` |
+| `/login/equipment-owner` | Simulated Equipment Owner demo login → `/dashboard/equipment-owner` |
+| `/login/customer` | Simulated Marketplace Customer demo login → `/dashboard/customer` |
+| `/dashboard/farmer` | Role-based Farmer Dashboard (My Farm, Harvest Planner, AI Preview, FairPrice, Produce Listing, Buyer Offers, Equipment Booking, Notifications, Profile) |
+| `/dashboard/equipment-owner` | Role-based Equipment Owner Dashboard (My Equipment, Add/Edit Demo Forms, Calendar, Booking Requests, History, Hypothetical Earnings, Profile) |
+| `/dashboard/customer` | Role-based Marketplace Customer Dashboard (Browse, Search, Crop & 64-District Filters, Saved Products, Offer Submission, Order History, Profile) |
+| `/demo/judge` | **90-Second Guided Product Walkthrough**: 6-scene walkthrough (`Problem → Harvest Plan → Explainable AI → Compare Plans → Group Selling → Coordinate & Next Steps`) |
 | `/demo/ai-intelligence` | **AI Intelligence Center**: Modules A–D (Harvest Timeline, FairPrice Net Return, Group Selling Network, Equipment Slots) + Explainable AI & Planned Architecture |
-| `/demo/farmer` | Farmer Workspace: Harvest Overview, AI Intelligence Preview, Buyer Demand, Group Selling Preview, Equipment Scheduling |
+| `/demo/farmer` | Standalone Farmer Workspace preview |
 | `/demo/harvest` | 4-step Harvest Planner using full 64-district `BangladeshLocationSelector` + validation |
 | `/demo/plans` | Plan A (`BDT 14,700` net) vs Plan B (`BDT 14,000` net) comparison, `BDT 700` difference, Recharts chart, expandable evidence |
 | `/marketplace` | Interactive produce marketplace with crop search, division/district filters, detail modal, and simulated buyer offer form |
@@ -89,7 +96,6 @@ npm run build
 | `/demo/equipment` | Equipment owner workspace & scheduling (Tractor, Pump, Harvester, Mini-Pickup) with service area selector & booking modal |
 | `/demo/cooperative` | Cooperative cluster coordination preview (`500 + 350 + 450 = 1,300 kg` vs `1,200 kg` buyer demand) |
 | `/how-it-works` | Stakeholder journeys, timeline diagram, and planned AI capabilities |
-| `/impact` | Target customers, revenue hypotheses, fictional unit economics preview, SDG 2.3 indicators, and `Field validation pending.` status |
 
 ---
 

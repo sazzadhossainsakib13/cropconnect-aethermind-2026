@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Globe, Menu, Play, Sprout, X } from "lucide-react";
+import { ArrowRight, Globe, LogIn, Menu, Play, Sprout, X } from "lucide-react";
 import { useDemo } from "@/context/DemoContext";
 import { UI_COPY, tText } from "@/lib/translations";
 
@@ -21,8 +21,6 @@ export function SiteHeader() {
     { href: "/demo/harvest", label: UI_COPY.nav.harvestPlanner },
     { href: "/marketplace", label: UI_COPY.nav.marketplace },
     { href: "/demo/equipment", label: UI_COPY.nav.equipment },
-    { href: "/demo/cooperative", label: UI_COPY.nav.cooperative },
-    { href: "/impact", label: UI_COPY.nav.impact },
     { href: "/demo/farmer", label: UI_COPY.nav.demo },
   ];
 
@@ -111,10 +109,18 @@ export function SiteHeader() {
             <span>{language === "en" ? "বাংলা" : "English"}</span>
           </button>
 
+          <Link
+            href="/login"
+            className="hidden min-h-[40px] items-center gap-1.5 rounded-lg border border-[#176B3A] bg-white px-3.5 py-2 text-xs font-semibold text-[#176B3A] transition-colors hover:bg-[#E6F4EC] focus-ring sm:inline-flex"
+          >
+            <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{tText(UI_COPY.nav.login, language)}</span>
+          </Link>
+
           <button
             type="button"
             onClick={handleStartJudgeDemo}
-            className="hidden min-h-[40px] items-center gap-1.5 rounded-lg bg-[#176B3A] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#103B2A] focus-ring sm:inline-flex"
+            className="hidden min-h-[40px] items-center gap-1.5 rounded-lg bg-[#176B3A] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#103B2A] focus-ring md:inline-flex"
           >
             <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
             <span>{tText(UI_COPY.nav.startGuidedDemo, language)}</span>
@@ -171,10 +177,12 @@ export function SiteHeader() {
               );
             })}
             <Link
-              href="/how-it-works"
-              className="flex min-h-[44px] items-center rounded-lg px-3 py-2 text-sm font-medium text-[#173326] hover:bg-[#F7F9F5] focus-ring"
+              href="/login"
+              className="flex min-h-[44px] items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#176B3A] hover:bg-[#E6F4EC] focus-ring"
             >
-              {tText(UI_COPY.nav.howItWorks, language)}
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span>{tText(UI_COPY.nav.login, language)}</span>
+              <ArrowRight className="h-3.5 w-3.5 ml-auto" aria-hidden="true" />
             </Link>
           </nav>
           <button

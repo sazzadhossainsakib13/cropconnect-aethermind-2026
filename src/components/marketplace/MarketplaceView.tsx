@@ -11,7 +11,6 @@ import {
   X,
 } from "lucide-react";
 import { useDemo } from "@/context/DemoContext";
-import { PRODUCE_MARKETPLACE_LISTINGS } from "@/data/demo-crops";
 import {
   BD_DISTRICTS,
   BD_DIVISIONS,
@@ -25,7 +24,8 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { CropId, ProduceListing } from "@/types/demo";
 
 export function MarketplaceView() {
-  const { language, marketplaceOffers, submitMarketplaceOffer } = useDemo();
+  const { language, farmerListings, marketplaceOffers, submitMarketplaceOffer } =
+    useDemo();
 
   const [searchQuery, setSearchQuery] = useState("");
   const [cropFilter, setCropFilter] = useState<"all" | CropId>("all");
@@ -56,7 +56,7 @@ export function MarketplaceView() {
   const filteredListings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const divObj = BD_DIVISIONS.find((d) => d.id === divisionId);
-    return PRODUCE_MARKETPLACE_LISTINGS.filter((item) => {
+    return farmerListings.filter((item) => {
       if (cropFilter !== "all" && item.crop !== cropFilter) return false;
       if (divObj && item.divisionName.toLowerCase() !== divObj.name.toLowerCase()) {
         return false;
@@ -74,7 +74,7 @@ export function MarketplaceView() {
       }
       return true;
     });
-  }, [searchQuery, cropFilter, divisionId, districtNameFilter, minQtyKg]);
+  }, [farmerListings, searchQuery, cropFilter, divisionId, districtNameFilter, minQtyKg]);
 
   const handleOpenOffer = (listing: ProduceListing) => {
     setSelectedListing(listing);

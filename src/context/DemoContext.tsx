@@ -8,12 +8,29 @@ import React, {
   useState,
 } from "react";
 import { DEFAULT_HARVEST_DRAFT } from "@/data/demo-harvests";
-import type { HarvestPlanDraft, Language } from "@/types/demo";
+import { PRODUCE_MARKETPLACE_LISTINGS } from "@/data/demo-crops";
+import { DEMO_EQUIPMENT_ITEMS } from "@/data/demo-equipment";
+import {
+  INITIAL_BOOKING_REQUESTS,
+  INITIAL_CUSTOMER_ORDERS,
+} from "@/data/demo-roles";
+import type {
+  CustomerPurchaseRequest,
+  DemoRole,
+  EquipmentBookingRequest,
+  EquipmentItem,
+  HarvestPlanDraft,
+  Language,
+  ProduceListing,
+} from "@/types/demo";
 
 interface DemoContextValue {
   language: Language;
   setLanguage: (lang: Language) => void;
   toggleLanguage: () => void;
+  activeRole: DemoRole | null;
+  enterDemoRole: (role: DemoRole) => void;
+  exitDemo: () => void;
   harvestDraft: HarvestPlanDraft;
   updateHarvestDraft: (patch: Partial<HarvestPlanDraft>) => void;
   resetHarvestDraft: () => void;
@@ -29,6 +46,23 @@ interface DemoContextValue {
   ) => void;
   requestedEquipmentSlots: Record<string, string[]>;
   requestEquipmentSlot: (equipmentId: string, date: string) => void;
+  farmerListings: ProduceListing[];
+  addFarmerListing: (listing: ProduceListing) => void;
+  ownerEquipment: EquipmentItem[];
+  addOwnerEquipment: (item: EquipmentItem) => void;
+  updateOwnerEquipment: (
+    id: string,
+    patch: Partial<Pick<EquipmentItem, "illustrativeRateBdt" | "availabilityStatus" | "specsSummary">>
+  ) => void;
+  bookingRequests: EquipmentBookingRequest[];
+  updateBookingRequestStatus: (
+    id: string,
+    status: "pending" | "approved" | "declined"
+  ) => void;
+  savedProductIds: string[];
+  toggleSavedProduct: (listingId: string) => void;
+  customerRequests: CustomerPurchaseRequest[];
+  submitCustomerPurchaseRequest: (req: CustomerPurchaseRequest) => void;
   cooperativeJoined: boolean;
   setCooperativeJoined: (joined: boolean) => void;
   guidedStep: number;
@@ -42,6 +76,7 @@ const DemoContext = createContext<DemoContextValue | undefined>(undefined);
 
 export function DemoProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>("en");
+  const [activeRole, setActiveRole] = useState<DemoRole | null>(null);
   const [harvestDraft, setHarvestDraft] = useState<HarvestPlanDraft>(
     DEFAULT_HARVEST_DRAFT
   );
@@ -57,6 +92,20 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   const [requestedEquipmentSlots, setRequestedEquipmentSlots] = useState<
     Record<string, string[]>
   >({});
+  const [farmerListings, setFarmerListings] = useState<ProduceListing[]>(
+    PRODUCE_MARKETPLACE_LISTINGS
+  );
+  const [ownerEquipment, setOwnerEquipment] =
+    useState<EquipmentItem[]>(DEMO_EQUIPMENT_ITEMS);
+  const [bookingRequests, setBookingRequests] = useState<
+    EquipmentBookingRequest[]
+  >(INITIAL_BOOKING_REQUESTS);
+  const [savedProductIds, setSavedProductIds] = useState<string[]>([
+    "prod-gazipur-tomato",
+  ]);
+  const [customerRequests, setCustomerRequests] = useState<
+    CustomerPurchaseRequest[]
+  >(INITIAL_CUSTOMER_ORDERS);
   const [cooperativeJoined, setCooperativeJoined] = useState<boolean>(true);
   const [guidedStep, setGuidedStep] = useState<number>(1);
   const [guidedModeActive, setGuidedModeActive] = useState<boolean>(false);
@@ -64,6 +113,35 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
   const toggleLanguage = useCallback(() => {
     setLanguage((prev) => (prev === "en" ? "bn" : "en"));
   }, []);
+
+  const clearRoleScopedState = useCallback(() => {
+    setHarvestDraft(DEFAULT_HARVEST_DRAFT);
+    setSelectedPlanId(null);
+    setSentBuyerOffers({});
+    setMarketplaceOffers({});
+    setRequestedEquipmentSlots({});
+    setFarmerListings(PRODUCE_MARKETPLACE_LISTINGS);
+    setOwnerEquipment(DEMO_EQUIPMENT_ITEMS);
+    setBookingRequests(INITIAL_BOOKING_REQUESTS);
+    setSavedProductIds(["prod-gazipur-tomato"]);
+    setCustomerRequests(INITIAL_CUSTOMER_ORDERS);
+    setCooperativeJoined(true);
+    setGuidedStep(1);
+    setGuidedModeActive(false);
+  }, []);
+
+  const enterDemoRole = useCallback(
+    (role: DemoRole) => {
+      clearRoleScopedState();
+      setActiveRole(role);
+    },
+    [clearRoleScopedState]
+  );
+
+  const exitDemo = useCallback(() => {
+    clearRoleScopedState();
+    setActiveRole(null);
+  }, [clearRoleScopedState]);
 
   const updateHarvestDraft = useCallback(
     (patch: Partial<HarvestPlanDraft>) => {
@@ -119,22 +197,67 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const resetAllDemoState = useCallback(() => {
-    setHarvestDraft(DEFAULT_HARVEST_DRAFT);
-    setSelectedPlanId(null);
-    setSentBuyerOffers({});
-    setMarketplaceOffers({});
-    setRequestedEquipmentSlots({});
-    setCooperativeJoined(true);
-    setGuidedStep(1);
-    setGuidedModeActive(false);
+  const addFarmerListing = useCallback((listing: ProduceListing) => {
+    setFarmerListings((prev) => [listing, ...prev]);
   }, []);
+
+  const addOwnerEquipment = useCallback((item: EquipmentItem) => {
+    setOwnerEquipment((prev) => [item, ...prev]);
+  }, []);
+
+  const updateOwnerEquipment = useCallback(
+    (
+      id: string,
+      patch: Partial<
+        Pick<
+          EquipmentItem,
+          "illustrativeRateBdt" | "availabilityStatus" | "specsSummary"
+        >
+      >
+    ) => {
+      setOwnerEquipment((prev) =>
+        prev.map((eq) => (eq.id === id ? { ...eq, ...patch } : eq))
+      );
+    },
+    []
+  );
+
+  const updateBookingRequestStatus = useCallback(
+    (id: string, status: "pending" | "approved" | "declined") => {
+      setBookingRequests((prev) =>
+        prev.map((req) => (req.id === id ? { ...req, status } : req))
+      );
+    },
+    []
+  );
+
+  const toggleSavedProduct = useCallback((listingId: string) => {
+    setSavedProductIds((prev) =>
+      prev.includes(listingId)
+        ? prev.filter((id) => id !== listingId)
+        : [...prev, listingId]
+    );
+  }, []);
+
+  const submitCustomerPurchaseRequest = useCallback(
+    (req: CustomerPurchaseRequest) => {
+      setCustomerRequests((prev) => [req, ...prev]);
+    },
+    []
+  );
+
+  const resetAllDemoState = useCallback(() => {
+    clearRoleScopedState();
+  }, [clearRoleScopedState]);
 
   const value = useMemo<DemoContextValue>(
     () => ({
       language,
       setLanguage,
       toggleLanguage,
+      activeRole,
+      enterDemoRole,
+      exitDemo,
       harvestDraft,
       updateHarvestDraft,
       resetHarvestDraft,
@@ -146,6 +269,17 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       submitMarketplaceOffer,
       requestedEquipmentSlots,
       requestEquipmentSlot,
+      farmerListings,
+      addFarmerListing,
+      ownerEquipment,
+      addOwnerEquipment,
+      updateOwnerEquipment,
+      bookingRequests,
+      updateBookingRequestStatus,
+      savedProductIds,
+      toggleSavedProduct,
+      customerRequests,
+      submitCustomerPurchaseRequest,
       cooperativeJoined,
       setCooperativeJoined,
       guidedStep,
@@ -157,6 +291,9 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     [
       language,
       toggleLanguage,
+      activeRole,
+      enterDemoRole,
+      exitDemo,
       harvestDraft,
       updateHarvestDraft,
       resetHarvestDraft,
@@ -168,6 +305,17 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       submitMarketplaceOffer,
       requestedEquipmentSlots,
       requestEquipmentSlot,
+      farmerListings,
+      addFarmerListing,
+      ownerEquipment,
+      addOwnerEquipment,
+      updateOwnerEquipment,
+      bookingRequests,
+      updateBookingRequestStatus,
+      savedProductIds,
+      toggleSavedProduct,
+      customerRequests,
+      submitCustomerPurchaseRequest,
       cooperativeJoined,
       guidedStep,
       guidedModeActive,

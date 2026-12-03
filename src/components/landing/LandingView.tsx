@@ -7,7 +7,6 @@ import { motion } from "framer-motion";
 import {
   BarChart3,
   CalendarClock,
-  CheckCircle2,
   ClipboardList,
   Cpu,
   Handshake,
@@ -730,81 +729,83 @@ export function LandingView() {
         </div>
       </section>
 
-      {/* 10 & 11. BUSINESS MODEL + SDG 2.3 IMPACT MEASUREMENT */}
+      {/* 10. THREE ROLE PORTALS (FARMER, EQUIPMENT OWNER, CUSTOMER) */}
       <section className="border-t border-[#D7E2D8] bg-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="grid gap-6 lg:grid-cols-2">
-            <div className="rounded-2xl border border-[#D7E2D8] bg-[#103B2A] p-6 text-white sm:p-8">
-              <span className="inline-block rounded-full bg-[#176B3A] px-3 py-1 text-xs font-semibold text-[#D9A441]">
-                UN SDG 2 • Target 2.3
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <span className="inline-block rounded-full border border-[#D7E2D8] bg-[#F7F9F5] px-3 py-1 text-xs font-semibold text-[#176B3A]">
+                {language === "bn" ? "ভূমিকা-ভিত্তিক ডেমো অ্যাক্সেস" : "Role-Based Demo Access"}
               </span>
-              <h2 className="mt-4 text-2xl font-bold text-white">
+              <h2 className="mt-3 text-2xl font-bold text-[#103B2A] sm:text-3xl">
                 {language === "bn"
-                  ? "এসডিজি ২.৩ প্রভাব ও ভবিষ্যৎ পরিমাপ সূচক"
-                  : "SDG 2.3 impact & future field measurement"}
+                  ? "তিনটি ভূমিকার যেকোনো একটি দিয়ে প্রবেশ করুন"
+                  : "Enter CropConnect as a Farmer, Equipment Owner, or Customer"}
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#DCE8DF]">
-                {language === "bn"
-                  ? "আমরা কোনো কাল্পনিক পাইলট সাফল্য দাবি করছি না। মাঠ পর্যায়ের পাইলট যাচাই এখনো বাকি।"
-                  : "CropConnect reports no fabricated field metrics. Field validation is pending — future pilots will measure net earnings per kg, completed buyer matches, and on-time pickup fulfillment."}
-              </p>
-              <ul className="mt-5 space-y-2 text-sm text-[#DCE8DF]">
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#65A66F]" aria-hidden="true" />
-                  <span>Farmer net realization per kg (baseline vs. coordinated)</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#65A66F]" aria-hidden="true" />
-                  <span>Equipment booking & buyer pickup fulfillment rates</span>
-                </li>
-              </ul>
-              <Link
-                href="/impact"
-                className="mt-6 inline-flex min-h-[42px] items-center rounded-xl bg-[#D9A441] px-4 py-2 text-xs font-semibold text-[#103B2A] hover:bg-[#e7b659] focus-ring"
-              >
-                {language === "bn"
-                  ? "বিজনেস মডেল ও প্রভাব দেখুন"
-                  : "Explore Business Model & Unit Economics"}
-              </Link>
             </div>
+            <Link
+              href="/login"
+              className="inline-flex min-h-[42px] shrink-0 items-center rounded-xl bg-[#176B3A] px-5 py-2 text-xs font-semibold text-white hover:bg-[#103B2A] focus-ring"
+            >
+              {language === "bn" ? "সব ডেমো লগইন দেখুন" : "Open Role Selection"}
+            </Link>
+          </div>
 
-            <div className="rounded-2xl border border-[#D7E2D8] bg-[#F7F9F5] p-6 sm:p-8">
-              <span className="inline-block rounded-full border border-[#D7E2D8] bg-white px-3 py-1 text-xs font-semibold text-[#176B3A]">
-                {language === "bn"
-                  ? "বাণিজ্যিক টেকসই কাঠামো (অনুমান)"
-                  : "Business Model Hypotheses (To Be Validated)"}
-              </span>
-              <h2 className="mt-4 text-2xl font-bold text-[#103B2A]">
-                {language === "bn"
-                  ? "কৃষকের পরিকল্পনা বিনামূল্যে রেখে রাজস্ব মডেল"
-                  : "Keeping farmer planning accessible while monetizing B2B coordination"}
-              </h2>
-              <div className="mt-4 space-y-3 text-sm text-[#4A6355]">
-                <div className="rounded-xl border border-[#D7E2D8] bg-white p-3.5">
-                  <strong className="text-[#103B2A]">
-                    B2B Produce Commission (Hypothesis):
-                  </strong>{" "}
-                  Small fee on completed wholesale settlements.
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {[
+              {
+                title: { en: "Farmer Portal", bn: "কৃষক পোর্টাল" },
+                desc: {
+                  en: "Plan harvests, review AI FairPrice comparisons, list produce, and book equipment.",
+                  bn: "ফসল পরিকল্পনা, এআই ন্যায্যমূল্য তুলনা, ফসল তালিকা ও যন্ত্রপাতি বুকিং করুন।",
+                },
+                href: "/login/farmer",
+                cta: { en: "Enter Farmer Demo", bn: "কৃষক ডেমোতে প্রবেশ" },
+              },
+              {
+                title: { en: "Equipment Owner Portal", bn: "যন্ত্রপাতি মালিক পোর্টাল" },
+                desc: {
+                  en: "Manage tractors, harvesters, pumps, availability calendars, and booking requests.",
+                  bn: "ট্রাক্টর, হার্ভেস্টার, পাম্প, ক্যালেন্ডার ও বুকিং অনুরোধ পরিচালনা করুন।",
+                },
+                href: "/login/equipment-owner",
+                cta: { en: "Enter Equipment Owner Demo", bn: "যন্ত্রপাতি মালিক ডেমো" },
+              },
+              {
+                title: { en: "Marketplace Customer Portal", bn: "ক্রেতা / কাস্টমার পোর্টাল" },
+                desc: {
+                  en: "Search produce across 64 districts, save lots, and send simulated purchase offers.",
+                  bn: "৬৪ জেলার ফসল খুঁজুন, পছন্দ সংরক্ষণ করুন এবং নমুনা প্রস্তাব পাঠান।",
+                },
+                href: "/login/customer",
+                cta: { en: "Enter Customer Demo", bn: "কাস্টমার ডেমোতে প্রবেশ" },
+              },
+            ].map((portal) => (
+              <div
+                key={portal.title.en}
+                className="flex flex-col justify-between rounded-2xl border border-[#D7E2D8] bg-[#F7F9F5] p-6"
+              >
+                <div>
+                  <h3 className="text-lg font-bold text-[#103B2A]">
+                    {tText(portal.title, language)}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#4A6355]">
+                    {tText(portal.desc, language)}
+                  </p>
                 </div>
-                <div className="rounded-xl border border-[#D7E2D8] bg-white p-3.5">
-                  <strong className="text-[#103B2A]">
-                    Equipment Owner Subscription (Hypothesis):
-                  </strong>{" "}
-                  Calendar & dispatch tooling for machinery owners.
-                </div>
-                <div className="rounded-xl border border-[#D7E2D8] bg-white p-3.5">
-                  <strong className="text-[#103B2A]">
-                    Cooperative / Institutional Licensing (Hypothesis):
-                  </strong>{" "}
-                  Cluster coordination seats for co-ops and retail procurement teams.
-                </div>
+                <Link
+                  href={portal.href}
+                  className="mt-5 inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[#176B3A] bg-white px-4 py-2 text-xs font-semibold text-[#176B3A] hover:bg-[#E6F4EC] focus-ring"
+                >
+                  {tText(portal.cta, language)}
+                </Link>
               </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 12. GUIDED DEMO CTA */}
+      {/* 11. GUIDED DEMO CTA */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <IllustrativeBanner />
         <div className="mt-6 flex flex-col items-start justify-between gap-6 rounded-2xl border border-[#9FD0B2] bg-[#E6F4EC] p-6 sm:flex-row sm:items-center sm:p-8">
@@ -817,7 +818,7 @@ export function LandingView() {
             <p className="mt-1 text-sm text-[#173326]">
               {language === "bn"
                 ? "কোনো লগইন ছাড়াই ৬টি ধাপে গাজীপুর টমেটো কেস, এআই ব্যাখ্যা, প্ল্যান তুলনা এবং যৌথ বিক্রয় দেখুন।"
-                : "Walk through 6 cohesive scenes covering Gazipur's 500 kg tomato story, explainable AI, Plan A vs B, group selling, and impact KPIs."}
+                : "Walk through 6 cohesive scenes covering Gazipur's 500 kg tomato story, explainable AI, Plan A vs B, group selling, and role execution."}
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
