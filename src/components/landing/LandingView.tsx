@@ -418,14 +418,14 @@ export function LandingView() {
       {/* 1 & 2. COORDINATION PROBLEM & HOW CROPCONNECT ADDRESSES IT */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             <h2 className="text-2xl font-bold text-[#103B2A] sm:text-3xl">
               {language === "bn"
                 ? "সমস্যা: শুধু বেশি দাম দেখালেই কৃষকের প্রকৃত লাভ বাড়ে না"
                 : "From disconnected agricultural decisions to coordinated harvest-to-market planning"}
             </h2>
           </div>
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <p className="text-sm leading-relaxed text-[#4A6355]">
               {language === "bn"
                 ? "সাধারণ মার্কেটপ্লেস শুধু ক্রেতা আর পণ্যের তালিকা দেখায়। ক্রপকানেক্ট ফসলের প্রস্তুতি, ক্রেতার চাহিদা, যন্ত্রপাতি ও খরচ একসাথে যুক্ত করে।"
@@ -561,7 +561,7 @@ export function LandingView() {
         <div className="mx-auto max-w-7xl space-y-12 px-4 py-14 sm:px-6 lg:px-8">
           {/* Interactive Selling Plan Preview */}
           <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-5">
+            <div className="min-w-0 lg:col-span-5">
               <h2 className="text-2xl font-bold text-[#103B2A] sm:text-3xl">
                 {language === "bn"
                   ? "৫০০ কেজি টমেটো: প্ল্যান এ বনাম প্ল্যান বি"
@@ -588,7 +588,7 @@ export function LandingView() {
               </div>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               <div className="overflow-x-auto rounded-2xl border border-[#D7E2D8] bg-[#F7F9F5] p-5">
                 <table className="w-full min-w-[440px] text-left text-sm tabular-nums">
                   <thead>

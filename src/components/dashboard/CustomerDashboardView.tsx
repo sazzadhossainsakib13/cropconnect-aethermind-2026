@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bookmark,
   CheckCircle2,
@@ -60,6 +60,19 @@ export function CustomerDashboardView() {
   const [offerPrice, setOfferPrice] = useState<number>(35);
   const [offerDelivery, setOfferDelivery] = useState("Dhaka Receiving Desk");
   const [offerConfirmMsg, setOfferConfirmMsg] = useState<string | null>(null);
+  const [offerError, setOfferError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!detailListing) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDetailListing(null);
+        setOfferError(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [detailListing]);
 
   const districtOptions = useMemo(() => {
     if (divisionId === "all") return BD_DISTRICTS;
@@ -128,11 +141,37 @@ export function CustomerDashboardView() {
     setOfferQty(listing.quantityKg);
     setOfferPrice(listing.indicativeMaxBdt);
     setOfferConfirmMsg(null);
+    setOfferError(null);
   };
 
   const handleSubmitOffer = (e: React.FormEvent) => {
     e.preventDefault();
     if (!detailListing) return;
+    if (!Number.isFinite(offerQty) || offerQty < 50) {
+      setOfferError(
+        language === "bn"
+          ? "অনুগ্রহ করে ন্যূনতম ৫০ কেজি পরিমাণ দিন।"
+          : "Please request a quantity of at least 50 kg."
+      );
+      return;
+    }
+    if (!Number.isFinite(offerPrice) || offerPrice < 10) {
+      setOfferError(
+        language === "bn"
+          ? "অনুগ্রহ করে ন্যূনতম ১০ টাকা/কেজি দর দিন।"
+          : "Please enter an offer price of at least BDT 10/kg."
+      );
+      return;
+    }
+    if (!offerDelivery.trim()) {
+      setOfferError(
+        language === "bn"
+          ? "অনুগ্রহ করে ডেলিভারি কেন্দ্র লিখুন।"
+          : "Please enter a receiving hub or delivery location."
+      );
+      return;
+    }
+    setOfferError(null);
     submitCustomerPurchaseRequest({
       id: `ord-demo-${Date.now()}`,
       listingId: detailListing.id,
@@ -499,7 +538,7 @@ export function CustomerDashboardView() {
               </div>
             </dl>
 
-            <form onSubmit={handleSubmitOffer} className="mt-5 space-y-4">
+            <form noValidate onSubmit={handleSubmitOffer} className="mt-5 space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="cd-offer-qty" className="block text-xs font-semibold text-[#173326]">
@@ -509,8 +548,11 @@ export function CustomerDashboardView() {
                     id="cd-offer-qty"
                     type="number"
                     min={50}
-                    value={offerQty}
-                    onChange={(e) => setOfferQty(Number(e.target.value) || 50)}
+                    value={offerQty || ""}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setOfferQty(Number.isFinite(val) ? val : 0);
+                    }}
                     className="mt-1 min-h-[42px] w-full rounded-xl border border-[#D7E2D8] px-3 text-sm tabular-nums focus-ring"
                   />
                 </div>
@@ -522,8 +564,11 @@ export function CustomerDashboardView() {
                     id="cd-offer-price"
                     type="number"
                     min={10}
-                    value={offerPrice}
-                    onChange={(e) => setOfferPrice(Number(e.target.value) || 10)}
+                    value={offerPrice || ""}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setOfferPrice(Number.isFinite(val) ? val : 0);
+                    }}
                     className="mt-1 min-h-[42px] w-full rounded-xl border border-[#D7E2D8] px-3 text-sm tabular-nums focus-ring"
                   />
                 </div>
@@ -541,6 +586,12 @@ export function CustomerDashboardView() {
                   className="mt-1 min-h-[42px] w-full rounded-xl border border-[#D7E2D8] px-3 text-sm focus-ring"
                 />
               </div>
+
+              {offerError ? (
+                <p role="alert" className="text-xs font-semibold text-[#9F2C22]">
+                  {offerError}
+                </p>
+              ) : null}
 
               {offerConfirmMsg ? (
                 <div

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Calendar,
   CheckCircle2,
@@ -23,6 +23,7 @@ import {
 import {
   getDefaultGazipurSelection,
   getDistrictById,
+  getDivisionById,
   getSubdistrictById,
 } from "@/lib/bd-geo";
 import { formatBdt, formatDisplayDate } from "@/lib/formatting";
@@ -80,6 +81,19 @@ export function EquipmentOwnerDashboardView() {
     getDefaultGazipurSelection()
   );
   const [addedNotice, setAddedNotice] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!editingItem) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setEditingItem(null);
+        setFormError(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editingItem]);
 
   const pendingCount = bookingRequests.filter((r) => r.status === "pending").length;
   const approvedCount = bookingRequests.filter((r) => r.status === "approved").length;
@@ -128,6 +142,7 @@ export function EquipmentOwnerDashboardView() {
     ownerEquipment.find((e) => e.id === selectedEqId) ?? ownerEquipment[0];
 
   const handleOpenEdit = (item: EquipmentItem) => {
+    setFormError(null);
     setEditingItem(item);
     setEditRate(item.illustrativeRateBdt);
     setEditStatus(item.availabilityStatus);
@@ -137,6 +152,15 @@ export function EquipmentOwnerDashboardView() {
   const handleSaveEdit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingItem) return;
+    if (!Number.isFinite(editRate) || editRate < 100) {
+      setFormError(
+        language === "bn"
+          ? "অনুগ্রহ করে ন্যূনতম ১০০ টাকা নমুনা ভাড়া দিন।"
+          : "Please enter an illustrative rate of at least BDT 100."
+      );
+      return;
+    }
+    setFormError(null);
     updateOwnerEquipment(editingItem.id, {
       illustrativeRateBdt: editRate,
       availabilityStatus: editStatus,
@@ -150,9 +174,27 @@ export function EquipmentOwnerDashboardView() {
 
   const handleAddEquipment = (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanName = newName.trim();
+    if (!cleanName) {
+      setFormError(
+        language === "bn"
+          ? "অনুগ্রহ করে যন্ত্রপাতির শিরোনাম লিখুন।"
+          : "Please enter an equipment title."
+      );
+      return;
+    }
+    if (!Number.isFinite(newRate) || newRate < 100) {
+      setFormError(
+        language === "bn"
+          ? "অনুগ্রহ করে ন্যূনতম ১০০ টাকা নমুনা ভাড়া দিন।"
+          : "Please enter an illustrative rate of at least BDT 100."
+      );
+      return;
+    }
+    setFormError(null);
+    const div = getDivisionById(newLocation.divisionId);
     const dist = getDistrictById(newLocation.districtId);
     const sub = getSubdistrictById(newLocation.subdistrictId);
-    const cleanName = newName.trim() || `Sample ${newType} Unit`;
 
     addOwnerEquipment({
       id: `eq-demo-${Date.now()}`,
@@ -162,7 +204,7 @@ export function EquipmentOwnerDashboardView() {
       image: IMAGE_BY_TYPE[newType],
       imageAlt: { en: cleanName, bn: cleanName },
       sampleOwner: SAMPLE_EQUIPMENT_OWNER.name,
-      divisionName: "Dhaka",
+      divisionName: div?.name ?? "Dhaka",
       district: {
         en: dist?.name ?? "Gazipur",
         bn: dist?.bnName ?? "গাজীপুর",
@@ -326,6 +368,7 @@ export function EquipmentOwnerDashboardView() {
 
             {editingItem ? (
               <form
+                noValidate
                 onSubmit={handleSaveEdit}
                 className="rounded-2xl border-2 border-[#176B3A] bg-white p-6 shadow-md"
               >
@@ -341,8 +384,11 @@ export function EquipmentOwnerDashboardView() {
                       id="eq-edit-rate"
                       type="number"
                       min={100}
-                      value={editRate}
-                      onChange={(e) => setEditRate(Number(e.target.value) || 0)}
+                      value={editRate || ""}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setEditRate(Number.isFinite(val) ? val : 0);
+                      }}
                       className="mt-1 min-h-[42px] w-full rounded-xl border border-[#D7E2D8] px-3 text-sm tabular-nums focus-ring"
                     />
                   </div>
@@ -378,6 +424,11 @@ export function EquipmentOwnerDashboardView() {
                     />
                   </div>
                 </div>
+                {formError && editingItem ? (
+                  <p role="alert" className="mt-3 text-xs font-semibold text-[#9F2C22]">
+                    {formError}
+                  </p>
+                ) : null}
                 <div className="mt-4 flex justify-end gap-2">
                   <button
                     type="button"
@@ -400,6 +451,7 @@ export function EquipmentOwnerDashboardView() {
 
         {section === "add-equipment" ? (
           <form
+            noValidate
             onSubmit={handleAddEquipment}
             className="space-y-5 rounded-2xl border border-[#D7E2D8] bg-white p-6"
           >
@@ -451,8 +503,11 @@ export function EquipmentOwnerDashboardView() {
                   id="new-eq-rate"
                   type="number"
                   min={100}
-                  value={newRate}
-                  onChange={(e) => setNewRate(Number(e.target.value) || 500)}
+                  value={newRate || ""}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    setNewRate(Number.isFinite(val) ? val : 0);
+                  }}
                   className="mt-1 min-h-[42px] w-full rounded-xl border border-[#D7E2D8] px-3 text-sm tabular-nums focus-ring"
                 />
               </div>
@@ -485,6 +540,12 @@ export function EquipmentOwnerDashboardView() {
                 className="mt-1 min-h-[42px] w-full rounded-xl border border-[#D7E2D8] px-3 text-sm focus-ring"
               />
             </div>
+
+            {formError && section === "add-equipment" ? (
+              <p role="alert" className="text-xs font-semibold text-[#9F2C22]">
+                {formError}
+              </p>
+            ) : null}
 
             <button
               type="submit"

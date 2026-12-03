@@ -23,6 +23,7 @@ import { DEMO_BUYER_DEMANDS } from "@/data/demo-buyers";
 import { DEMO_EQUIPMENT_ITEMS } from "@/data/demo-equipment";
 import { ILLUSTRATIVE_PLANS, PLAN_DIFFERENCE_BDT } from "@/data/demo-plans";
 import { FARMER_SAMPLE_NOTIFICATIONS } from "@/data/demo-roles";
+import { getDivisionById } from "@/lib/bd-geo";
 import { formatBdt, formatDisplayDate, formatKg } from "@/lib/formatting";
 import { tText } from "@/lib/translations";
 import {
@@ -67,6 +68,7 @@ export function FarmerDashboardView() {
   const [listingCreatedMsg, setListingCreatedMsg] = useState<string | null>(
     null
   );
+  const [listingError, setListingError] = useState<string | null>(null);
 
   const navItems: DashboardNavItem[] = [
     {
@@ -124,14 +126,33 @@ export function FarmerDashboardView() {
 
   const handleCreateDemoListing = (e: React.FormEvent) => {
     e.preventDefault();
+    setListingCreatedMsg(null);
+    if (!Number.isFinite(listQty) || listQty < 50) {
+      setListingError(
+        language === "bn"
+          ? "অনুগ্রহ করে ন্যূনতম ৫০ কেজি পরিমাণ দিন।"
+          : "Please enter a quantity of at least 50 kg."
+      );
+      return;
+    }
+    if (!Number.isFinite(listMinPrice) || listMinPrice < 5 || !Number.isFinite(listMaxPrice) || listMaxPrice < listMinPrice) {
+      setListingError(
+        language === "bn"
+          ? "অনুগ্রহ করে সঠিক ন্যূনতম ও সর্বোচ্চ দর (ন্যূনতম ৫ টাকা) দিন।"
+          : "Please enter valid min/max BDT/kg rates (min >= 5, max >= min)."
+      );
+      return;
+    }
+    setListingError(null);
     const chosen = CROP_OPTIONS.find((c) => c.id === listCrop) ?? CROP_OPTIONS[0];
+    const divName = getDivisionById(harvestDraft.locationSelection.divisionId)?.name ?? "Dhaka";
     addFarmerListing({
       id: `prod-demo-${Date.now()}`,
       crop: listCrop,
       cropLabel: chosen.label,
       category: { en: "Fresh Vegetables", bn: "তাজা সবজি" },
       farmerName: SAMPLE_FARMER.name,
-      divisionName: "Dhaka",
+      divisionName: divName,
       districtName: harvestDraft.district || "Gazipur",
       upazilaName: harvestDraft.upazila || "Sreepur",
       quantityKg: listQty,
@@ -390,6 +411,7 @@ export function FarmerDashboardView() {
         {section === "produce-listing" ? (
           <div className="space-y-6">
             <form
+              noValidate
               onSubmit={handleCreateDemoListing}
               className="rounded-2xl border border-[#D7E2D8] bg-white p-6"
             >
@@ -426,8 +448,11 @@ export function FarmerDashboardView() {
                     id="fl-qty"
                     type="number"
                     min={50}
-                    value={listQty}
-                    onChange={(e) => setListQty(Number(e.target.value) || 50)}
+                    value={listQty || ""}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setListQty(Number.isFinite(val) ? val : 0);
+                    }}
                     className="mt-1 min-h-[42px] w-full rounded-xl border border-[#D7E2D8] px-3 text-sm tabular-nums focus-ring"
                   />
                 </div>
@@ -454,8 +479,11 @@ export function FarmerDashboardView() {
                     id="fl-min"
                     type="number"
                     min={5}
-                    value={listMinPrice}
-                    onChange={(e) => setListMinPrice(Number(e.target.value) || 10)}
+                    value={listMinPrice || ""}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setListMinPrice(Number.isFinite(val) ? val : 0);
+                    }}
                     className="mt-1 min-h-[42px] w-full rounded-xl border border-[#D7E2D8] px-3 text-sm tabular-nums focus-ring"
                   />
                 </div>
@@ -467,12 +495,21 @@ export function FarmerDashboardView() {
                     id="fl-max"
                     type="number"
                     min={5}
-                    value={listMaxPrice}
-                    onChange={(e) => setListMaxPrice(Number(e.target.value) || 15)}
+                    value={listMaxPrice || ""}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      setListMaxPrice(Number.isFinite(val) ? val : 0);
+                    }}
                     className="mt-1 min-h-[42px] w-full rounded-xl border border-[#D7E2D8] px-3 text-sm tabular-nums focus-ring"
                   />
                 </div>
               </div>
+
+              {listingError ? (
+                <p role="alert" className="mt-3 text-xs font-semibold text-[#9F2C22]">
+                  {listingError}
+                </p>
+              ) : null}
 
               {listingCreatedMsg ? (
                 <div

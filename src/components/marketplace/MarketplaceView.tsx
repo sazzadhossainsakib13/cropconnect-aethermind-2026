@@ -38,6 +38,7 @@ export function MarketplaceView() {
   );
   const [offerOrg, setOfferOrg] = useState("Dhaka Fresh Wholesale Hub (Sample)");
   const [offerPrice, setOfferPrice] = useState<number>(35);
+  const [offerError, setOfferError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!selectedListing) return;
@@ -79,12 +80,30 @@ export function MarketplaceView() {
   const handleOpenOffer = (listing: ProduceListing) => {
     setSelectedListing(listing);
     setOfferPrice(listing.indicativeMaxBdt);
+    setOfferError(null);
   };
 
   const handleOfferSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedListing) return;
-    submitMarketplaceOffer(selectedListing.id, offerPrice, offerOrg);
+    if (!offerOrg.trim()) {
+      setOfferError(
+        language === "bn"
+          ? "অনুগ্রহ করে ক্রেতা প্রতিষ্ঠানের নাম লিখুন।"
+          : "Please enter a buyer organization name."
+      );
+      return;
+    }
+    if (!Number.isFinite(offerPrice) || offerPrice < 10 || offerPrice > 200) {
+      setOfferError(
+        language === "bn"
+          ? "অনুগ্রহ করে ১০ থেকে ২০০ টাকার মধ্যে দর দিন।"
+          : "Please enter an indicative offer between BDT 10 and 200/kg."
+      );
+      return;
+    }
+    setOfferError(null);
+    submitMarketplaceOffer(selectedListing.id, offerPrice, offerOrg.trim());
   };
 
   return (
@@ -382,7 +401,7 @@ export function MarketplaceView() {
               </div>
             </dl>
 
-            <form onSubmit={handleOfferSubmit} className="mt-5 space-y-4">
+            <form noValidate onSubmit={handleOfferSubmit} className="mt-5 space-y-4">
               <div>
                 <label
                   htmlFor="offer-org"
@@ -412,11 +431,20 @@ export function MarketplaceView() {
                   type="number"
                   min={10}
                   max={200}
-                  value={offerPrice}
-                  onChange={(e) => setOfferPrice(Number(e.target.value) || 0)}
+                  value={offerPrice || ""}
+                  onChange={(e) => {
+                    const val = Number(e.target.value);
+                    setOfferPrice(Number.isFinite(val) ? val : 0);
+                  }}
                   className="mt-1 block min-h-[42px] w-full rounded-xl border border-[#D7E2D8] px-3 py-2 text-sm text-[#173326] tabular-nums focus-ring"
                 />
               </div>
+
+              {offerError ? (
+                <p role="alert" className="text-xs font-semibold text-[#9F2C22]">
+                  {offerError}
+                </p>
+              ) : null}
 
               {marketplaceOffers[selectedListing.id] ? (
                 <div
