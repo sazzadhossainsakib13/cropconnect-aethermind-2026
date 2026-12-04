@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Cpu,
   Handshake,
-  Play,
   Sprout,
   Tractor,
 } from "lucide-react";
@@ -14,8 +12,7 @@ import { UI_COPY, tText } from "@/lib/translations";
 import { IllustrativeBanner } from "@/components/ui/IllustrativeBanner";
 
 export function HowItWorksView() {
-  const router = useRouter();
-  const { language, setGuidedModeActive, setGuidedStep } = useDemo();
+  const { language } = useDemo();
 
   const journeys = [
     {
@@ -244,18 +241,12 @@ export function HowItWorksView() {
       </section>
 
       <div className="flex justify-center">
-        <button
-          type="button"
-          onClick={() => {
-            setGuidedModeActive(true);
-            setGuidedStep(1);
-            router.push("/demo/farmer");
-          }}
+        <Link
+          href="/dashboard/farmer"
           className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#176B3A] px-6 py-3 text-sm font-semibold text-white hover:bg-[#103B2A] focus-ring"
         >
-          <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-          <span>{tText(UI_COPY.nav.startGuidedDemo, language)}</span>
-        </button>
+          <span>{tText(UI_COPY.nav.farmerDashboard, language)}</span>
+        </Link>
       </div>
     </div>
   );

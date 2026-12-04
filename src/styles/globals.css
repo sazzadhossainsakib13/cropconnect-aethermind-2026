@@ -22,9 +22,11 @@
     background-color: var(--cc-canvas);
     color: var(--cc-ink);
     font-family:
-      "Plus Jakarta Sans",
-      "Hind Siliguri",
       "Noto Sans Bengali",
+      "Hind Siliguri",
+      "Nirmala UI",
+      "SolaimanLipi",
+      "Plus Jakarta Sans",
       "Segoe UI",
       system-ui,
       -apple-system,

@@ -5,9 +5,9 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
 export const metadata: Metadata = {
-  title: "CropConnect — AI Harvest-to-Market Coordination Platform",
+  title: "CropConnect — কৃষিকাজ ও ফসল বিক্রি",
   description:
-    "Plan Smarter. Harvest Together. Sell Better. Interactive harvest-to-market coordination platform for smallholder farmers in Bangladesh.",
+    "বাংলাদেশের কৃষকদের জন্য ফসল তোলা, বাজার, ক্রেতার প্রস্তাব ও কৃষি যন্ত্রপাতি সেবা।",
 };
 
 export const viewport: Viewport = {
@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="bn">
       <body className="flex min-h-screen flex-col bg-[#F7F9F5] text-[#173326] antialiased">
         <DemoProvider>
           <SiteHeader />

@@ -90,11 +90,11 @@ export function FarmerWorkspaceView() {
             {tText(UI_COPY.farmerDashboard.createHarvestPlan, language)}
           </Link>
           <Link
-            href="/demo/ai-intelligence"
+            href="/demo/plans"
             className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#176B3A] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#103B2A] focus-ring"
           >
             <Cpu className="h-4 w-4" aria-hidden="true" />
-            {tText(UI_COPY.nav.aiIntelligence, language)}
+            {tText(UI_COPY.farmerDashboard.compareSellingPlans, language)}
           </Link>
         </div>
       </div>
@@ -294,15 +294,8 @@ export function FarmerWorkspaceView() {
               </div>
               <div className="mt-4 flex flex-wrap gap-2.5">
                 <Link
-                  href="/demo/ai-intelligence"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#176B3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#103B2A] focus-ring"
-                >
-                  <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
-                  Open AI Intelligence Center
-                </Link>
-                <Link
                   href="/demo/plans"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#176B3A] bg-white px-4 py-2 text-xs font-semibold text-[#176B3A] hover:bg-[#F7F9F5] focus-ring"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#176B3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#103B2A] focus-ring"
                 >
                   <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
                   {tText(UI_COPY.farmerDashboard.compareSellingPlans, language)}

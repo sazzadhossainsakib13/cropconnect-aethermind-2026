@@ -196,13 +196,6 @@ export interface CustomerPurchaseRequest {
   createdAtLabel: string;
 }
 
-export interface GuidedStepInfo {
-  stepNumber: number;
-  route: string;
-  title: BilingualText;
-  summary: BilingualText;
-}
-
 export interface CooperativeFarmerLot {
   id: string;
   farmerCode: string;

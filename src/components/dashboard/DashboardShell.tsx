@@ -72,12 +72,12 @@ export function DashboardShell({
         </div>
 
         {/* Simulated Session Notice */}
-        <div className="flex items-start gap-2 rounded-xl border border-[#E7C67A] bg-[#FEF6E6] px-3 py-2.5 text-[11px] text-[#6E4B0A]">
+        <div className="flex items-start gap-2 rounded-xl border border-[#E7C67A] bg-[#FEF6E6] px-3 py-2 text-[11px] text-[#6E4B0A]">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
             {language === "bn"
-              ? "সিমুলেটেড ডেমো সেশন — প্রকৃত নিরাপত্তা বা ডাটাবেস সংযুক্ত নয়।"
-              : "Simulated demo session — client-side preview only."}
+              ? "নমুনা তথ্য — লাইভ AI বা আসল অ্যাকাউন্ট নয়।"
+              : "Sample preview — no live account or database."}
           </span>
         </div>
 
@@ -133,7 +133,7 @@ export function DashboardShell({
           className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#176B3A] bg-white px-3 py-2 text-xs font-semibold text-[#176B3A] transition-colors hover:bg-[#E6F4EC] focus-ring"
         >
           <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{language === "bn" ? "ভূমিকা পরিবর্তন" : "Switch Role"}</span>
+          <span>{language === "bn" ? "অ্যাকাউন্ট বদলান" : "Switch Account"}</span>
         </button>
 
         <button
@@ -142,7 +142,7 @@ export function DashboardShell({
           className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#D7E2D8] bg-[#F7F9F5] px-3 py-2 text-xs font-semibold text-[#4A6355] transition-colors hover:bg-[#EEF2EE] hover:text-[#103B2A] focus-ring"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{language === "bn" ? "ডেমো থেকে বের হন" : "Exit Demo"}</span>
+          <span>{language === "bn" ? "হোমে ফিরে যান" : "Return Home"}</span>
         </button>
       </div>
     </div>

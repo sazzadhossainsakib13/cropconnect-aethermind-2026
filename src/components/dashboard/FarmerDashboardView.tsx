@@ -7,11 +7,10 @@ import {
   Calendar,
   CheckCircle2,
   ClipboardList,
-  Cpu,
   Handshake,
+  Lightbulb,
   MapPin,
   PackagePlus,
-  Scale,
   Sprout,
   Tractor,
   User,
@@ -24,8 +23,13 @@ import { DEMO_EQUIPMENT_ITEMS } from "@/data/demo-equipment";
 import { ILLUSTRATIVE_PLANS, PLAN_DIFFERENCE_BDT } from "@/data/demo-plans";
 import { FARMER_SAMPLE_NOTIFICATIONS } from "@/data/demo-roles";
 import { getDivisionById } from "@/lib/bd-geo";
-import { formatBdt, formatDisplayDate, formatKg } from "@/lib/formatting";
-import { tText } from "@/lib/translations";
+import {
+  formatBdt,
+  formatCount,
+  formatDisplayDate,
+  formatKg,
+} from "@/lib/formatting";
+import { UI_COPY, tText } from "@/lib/translations";
 import {
   DashboardShell,
   type DashboardNavItem,
@@ -37,8 +41,6 @@ import type { CropGrade, CropId } from "@/types/demo";
 type FarmerSection =
   | "my-farm"
   | "harvest-planner"
-  | "ai-intelligence"
-  | "fairprice"
   | "produce-listing"
   | "buyer-offers"
   | "equipment-booking"
@@ -70,6 +72,9 @@ export function FarmerDashboardView() {
   );
   const [listingError, setListingError] = useState<string | null>(null);
 
+  const sentCount = Object.values(sentBuyerOffers).filter(Boolean).length;
+  const pendingOfferCount = DEMO_BUYER_DEMANDS.length - sentCount;
+
   const navItems: DashboardNavItem[] = [
     {
       id: "my-farm",
@@ -78,22 +83,12 @@ export function FarmerDashboardView() {
     },
     {
       id: "harvest-planner",
-      label: { en: "Crop / Harvest Planner", bn: "ফসল পরিকল্পনা" },
+      label: { en: "Plan Making", bn: "ফসল পরিকল্পনা" },
       icon: ClipboardList,
     },
     {
-      id: "ai-intelligence",
-      label: { en: "AI Harvest Intelligence", bn: "এআই হারভেস্ট প্রিভিউ" },
-      icon: Cpu,
-    },
-    {
-      id: "fairprice",
-      label: { en: "FairPrice & Net Return", bn: "ন্যায্যমূল্য ও নিট আয়" },
-      icon: Scale,
-    },
-    {
       id: "produce-listing",
-      label: { en: "Produce Listing", bn: "ফসল তালিকাভুক্তি" },
+      label: { en: "Produce Listing", bn: "ফসল বিক্রি তালিকা" },
       icon: PackagePlus,
       badge: String(farmerListings.length),
     },
@@ -105,18 +100,18 @@ export function FarmerDashboardView() {
     },
     {
       id: "equipment-booking",
-      label: { en: "Equipment Booking", bn: "যন্ত্রপাতি বুকিং" },
+      label: { en: "Equipment", bn: "যন্ত্রপাতি" },
       icon: Tractor,
     },
     {
       id: "notifications",
-      label: { en: "Notifications Preview", bn: "বিজ্ঞপ্তি প্রিভিউ" },
+      label: { en: "Notifications", bn: "বার্তা ও বিজ্ঞপ্তি" },
       icon: Bell,
       badge: String(FARMER_SAMPLE_NOTIFICATIONS.length),
     },
     {
       id: "profile",
-      label: { en: "Profile Preview", bn: "প্রোফাইল প্রিভিউ" },
+      label: { en: "Profile", bn: "প্রোফাইল" },
       icon: User,
     },
   ];
@@ -135,7 +130,12 @@ export function FarmerDashboardView() {
       );
       return;
     }
-    if (!Number.isFinite(listMinPrice) || listMinPrice < 5 || !Number.isFinite(listMaxPrice) || listMaxPrice < listMinPrice) {
+    if (
+      !Number.isFinite(listMinPrice) ||
+      listMinPrice < 5 ||
+      !Number.isFinite(listMaxPrice) ||
+      listMaxPrice < listMinPrice
+    ) {
       setListingError(
         language === "bn"
           ? "অনুগ্রহ করে সঠিক ন্যূনতম ও সর্বোচ্চ দর (ন্যূনতম ৫ টাকা) দিন।"
@@ -144,8 +144,11 @@ export function FarmerDashboardView() {
       return;
     }
     setListingError(null);
-    const chosen = CROP_OPTIONS.find((c) => c.id === listCrop) ?? CROP_OPTIONS[0];
-    const divName = getDivisionById(harvestDraft.locationSelection.divisionId)?.name ?? "Dhaka";
+    const chosen =
+      CROP_OPTIONS.find((c) => c.id === listCrop) ?? CROP_OPTIONS[0];
+    const divName =
+      getDivisionById(harvestDraft.locationSelection.divisionId)?.name ??
+      "Dhaka";
     addFarmerListing({
       id: `prod-demo-${Date.now()}`,
       crop: listCrop,
@@ -168,23 +171,23 @@ export function FarmerDashboardView() {
         bn: harvestDraft.equipmentRequirement,
       },
       buyerRequirement: {
-        en: "Sample farmer listing awaiting buyer coordination",
-        bn: "ক্রেতা সমন্বয়ের অপেক্ষায় নমুনা তালিকা",
+        en: "Sample listing open for buyer offers",
+        bn: "ক্রেতার প্রস্তাবের জন্য নমুনা তালিকা",
       },
       image: "/images/hero-tomato-harvest.jpg",
-      sampleTag: { en: "Added in Demo Session", bn: "ডেমো সেশনে যুক্ত" },
+      sampleTag: { en: "Added (Sample)", bn: "নতুন (নমুনা)" },
     });
     setListingCreatedMsg(
       language === "bn"
-        ? "নমুনা ফসল তালিকা অস্থায়ী UI স্টেটে যুক্ত হয়েছে (সার্ভারে সংরক্ষিত নয়)।"
-        : "Sample produce listing added to temporary demo state (not saved to a backend)."
+        ? "নমুনা ফসল তালিকা যুক্ত হয়েছে (কেবল প্রদর্শনের জন্য)।"
+        : "Sample produce listing added in temporary UI state."
     );
   };
 
   return (
     <DashboardShell
       role="farmer"
-      roleTitle={{ en: "Farmer Demo", bn: "কৃষক ডেমো" }}
+      roleTitle={{ en: "Farmer Workspace", bn: "কৃষক অ্যাকাউন্ট" }}
       userName={SAMPLE_FARMER.name}
       userSubtitle={{
         en: `${SAMPLE_FARMER.upazila.en}, ${SAMPLE_FARMER.district.en}`,
@@ -194,115 +197,157 @@ export function FarmerDashboardView() {
       activeSection={section}
       onSelectSection={(id) => setSection(id as FarmerSection)}
     >
-      <div className="space-y-6">
+      <div className="space-y-5">
         {section === "my-farm" ? (
           <>
-            <div className="rounded-2xl border border-[#D7E2D8] bg-white p-6 shadow-xs">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            {/* Essential Farmer Overview First */}
+            <div className="rounded-2xl border border-[#D7E2D8] bg-white p-5 shadow-xs sm:p-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <span className="text-xs font-semibold text-[#176B3A]">
-                    {tText(SAMPLE_FARMER.sampleBadge, language)}
+                  <span className="inline-block rounded-md border border-[#E7C67A] bg-[#FEF6E6] px-2 py-0.5 text-[11px] font-semibold text-[#6E4B0A]">
+                    {tText(UI_COPY.banners.illustrativeDemo, language)}
                   </span>
-                  <h1 className="mt-1 text-2xl font-bold text-[#103B2A]">
-                    {language === "bn" ? "আমার খামার ড্যাশবোর্ড" : "My Farm Overview"}
+                  <h1 className="mt-1.5 text-xl font-bold text-[#103B2A] sm:text-2xl">
+                    {language === "bn"
+                      ? "আমার খামার — আজকের সংক্ষেপ"
+                      : "My Farm Overview"}
                   </h1>
-                  <p className="mt-1 text-sm text-[#4A6355]">
-                    {tText(SAMPLE_FARMER.cooperativeNote, language)}
-                  </p>
                 </div>
+
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
                     onClick={() => setSection("harvest-planner")}
                     className="min-h-[40px] rounded-xl bg-[#176B3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#103B2A] focus-ring"
                   >
-                    {language === "bn" ? "ফসল পরিকল্পনা করুন" : "Open Harvest Planner"}
+                    {language === "bn"
+                      ? "নতুন পরিকল্পনা করুন"
+                      : "Plan Making"}
                   </button>
-                  <Link
-                    href="/demo/ai-intelligence"
-                    className="inline-flex min-h-[40px] items-center rounded-xl border border-[#176B3A] bg-white px-4 py-2 text-xs font-semibold text-[#176B3A] hover:bg-[#E6F4EC] focus-ring"
+                  <button
+                    type="button"
+                    onClick={() => setSection("produce-listing")}
+                    className="min-h-[40px] rounded-xl border border-[#176B3A] bg-white px-4 py-2 text-xs font-semibold text-[#176B3A] hover:bg-[#E6F4EC] focus-ring"
                   >
-                    AI Intelligence Center
-                  </Link>
+                    {language === "bn" ? "ফসল বিক্রয় পোস্ট" : "Post Produce"}
+                  </button>
                 </div>
               </div>
 
-              <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border border-[#E6ECE7] bg-[#F7F9F5] p-4">
-                  <p className="text-xs font-semibold text-[#4A6355]">Active Harvest Lot</p>
-                  <p className="mt-1 text-lg font-bold text-[#103B2A]">{cropName}</p>
-                  <p className="text-sm font-semibold text-[#176B3A] tabular-nums">
-                    {formatKg(harvestDraft.quantityKg, language)} • {harvestDraft.grade}
+              {/* 4 Essential Cards: My Crop, Upcoming Harvest, Active Listing, Pending Offer */}
+              <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div className="rounded-xl border border-[#E6ECE7] bg-[#F7F9F5] p-3.5 sm:p-4">
+                  <p className="text-xs font-semibold text-[#4A6355]">
+                    {tText(UI_COPY.farmerDashboard.cropSummary, language)}
+                  </p>
+                  <p className="mt-1 text-base font-bold text-[#103B2A] sm:text-lg">
+                    {cropName}
+                  </p>
+                  <p className="text-xs font-semibold text-[#176B3A] tabular-nums">
+                    {formatKg(harvestDraft.quantityKg, language)}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#E6ECE7] bg-[#F7F9F5] p-4">
-                  <p className="text-xs font-semibold text-[#4A6355]">Harvest Window</p>
-                  <p className="mt-1 text-base font-bold text-[#103B2A] tabular-nums">
+
+                <div className="rounded-xl border border-[#E6ECE7] bg-[#F7F9F5] p-3.5 sm:p-4">
+                  <p className="text-xs font-semibold text-[#4A6355]">
+                    {tText(UI_COPY.farmerDashboard.activePlanTitle, language)}
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-[#103B2A] tabular-nums sm:text-base">
                     {formatDisplayDate(harvestDraft.earliestDate, language)}
                   </p>
                   <p className="text-xs text-[#4A6355] tabular-nums">
-                    to {formatDisplayDate(harvestDraft.latestDate, language)}
+                    – {formatDisplayDate(harvestDraft.latestDate, language)}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#E6ECE7] bg-[#F7F9F5] p-4">
+
+                <div className="rounded-xl border border-[#E6ECE7] bg-[#F7F9F5] p-3.5 sm:p-4">
                   <p className="text-xs font-semibold text-[#4A6355]">
-                    Plan A vs B Net Preview
+                    {language === "bn" ? "সক্রিয় তালিকা" : "Active Listings"}
                   </p>
-                  <p className="mt-1 text-lg font-bold text-[#176B3A] tabular-nums">
-                    +BDT {PLAN_DIFFERENCE_BDT} difference
+                  <p className="mt-1 text-base font-bold text-[#103B2A] tabular-nums sm:text-lg">
+                    {language === "bn"
+                      ? `${formatCount(farmerListings.length, "bn")}টি`
+                      : `${farmerListings.length}`}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setSection("fairprice")}
-                    className="mt-1 text-xs font-semibold text-[#176B3A] hover:underline focus-ring rounded"
+                  <Link
+                    href="/marketplace"
+                    className="text-xs font-semibold text-[#176B3A] hover:underline focus-ring rounded"
                   >
-                    Inspect FairPrice comparison
-                  </button>
+                    {language === "bn" ? "মার্কেটপ্লেস দেখুন" : "View Marketplace"}
+                  </Link>
+                </div>
+
+                <div className="rounded-xl border border-[#E6ECE7] bg-[#F7F9F5] p-3.5 sm:p-4">
+                  <p className="text-xs font-semibold text-[#4A6355]">
+                    {tText(UI_COPY.farmerDashboard.pendingOffers, language)}
+                  </p>
+                  <p className="mt-1 text-base font-bold text-[#176B3A] tabular-nums sm:text-lg">
+                    {language === "bn"
+                      ? `${formatCount(pendingOfferCount, "bn")}টি (${formatBdt(35, "bn")}/কেজি)`
+                      : `${pendingOfferCount} (${formatBdt(35, "en")}/kg)`}
+                  </p>
+                  <Link
+                    href="/demo/buyer"
+                    className="text-xs font-semibold text-[#176B3A] hover:underline focus-ring rounded"
+                  >
+                    {language === "bn" ? "প্রস্তাব দেখুন" : "See Offers"}
+                  </Link>
                 </div>
               </div>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2">
+            {/* Compact Sample Comparison & Quick Alert */}
+            <div className="grid gap-5 md:grid-cols-2">
               <div className="rounded-2xl border border-[#D7E2D8] bg-white p-5">
-                <h2 className="text-base font-bold text-[#103B2A]">
-                  Recent Sample Alerts
+                <div className="flex items-center gap-2 text-xs font-bold text-[#176B3A]">
+                  <Lightbulb className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {language === "bn"
+                      ? "বিক্রয় তুলনা (নমুনা তথ্য)"
+                      : "Sample Selling Comparison"}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm text-[#173326] tabular-nums">
+                  {language === "bn"
+                    ? `প্ল্যান এ-তে সম্ভাব্য নিট আয় ${formatBdt(ILLUSTRATIVE_PLANS[0].estimatedNet, "bn")} এবং স্থানীয় বাজারে ${formatBdt(ILLUSTRATIVE_PLANS[1].estimatedNet, "bn")} (পার্থক্য ${formatBdt(PLAN_DIFFERENCE_BDT, "bn")})।`
+                    : `Sample Plan A nets ${formatBdt(ILLUSTRATIVE_PLANS[0].estimatedNet, "en")} vs. ${formatBdt(ILLUSTRATIVE_PLANS[1].estimatedNet, "en")} locally (${formatBdt(PLAN_DIFFERENCE_BDT, "en")} diff).`}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSection("buyer-offers")}
+                    className="min-h-[38px] rounded-xl bg-[#176B3A] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#103B2A] focus-ring"
+                  >
+                    {tText(UI_COPY.nav.buyerOffers, language)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSection("equipment-booking")}
+                    className="min-h-[38px] rounded-xl border border-[#D7E2D8] bg-[#F7F9F5] px-3.5 py-1.5 text-xs font-semibold text-[#173326] hover:bg-[#E6F4EC] focus-ring"
+                  >
+                    {tText(UI_COPY.nav.equipment, language)}
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-[#D7E2D8] bg-white p-5">
+                <h2 className="text-sm font-bold text-[#103B2A]">
+                  {language === "bn" ? "সাম্প্রতিক বিজ্ঞপ্তি (নমুনা)" : "Recent Alerts (Sample)"}
                 </h2>
-                <div className="mt-3 space-y-2.5">
+                <div className="mt-3 space-y-2">
                   {FARMER_SAMPLE_NOTIFICATIONS.slice(0, 2).map((n) => (
                     <div
                       key={n.id}
                       className="rounded-xl border border-[#E6ECE7] bg-[#F7F9F5] p-3 text-xs"
                     >
-                      <p className="font-bold text-[#103B2A]">{tText(n.title, language)}</p>
-                      <p className="mt-0.5 text-[#4A6355]">{tText(n.detail, language)}</p>
+                      <p className="font-bold text-[#103B2A]">
+                        {tText(n.title, language)}
+                      </p>
+                      <p className="mt-0.5 text-[#4A6355]">
+                        {tText(n.detail, language)}
+                      </p>
                     </div>
                   ))}
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-[#D7E2D8] bg-white p-5">
-                <h2 className="text-base font-bold text-[#103B2A]">
-                  Next Recommended Step in Flow
-                </h2>
-                <p className="mt-2 text-xs leading-relaxed text-[#4A6355]">
-                  Farmer → Harvest Planner → AI Intelligence → FairPrice Net Return →
-                  Buyer Offer → Equipment Booking.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSection("ai-intelligence")}
-                    className="min-h-[38px] rounded-xl bg-[#176B3A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#103B2A] focus-ring"
-                  >
-                    Preview AI Intelligence
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSection("equipment-booking")}
-                    className="min-h-[38px] rounded-xl border border-[#D7E2D8] bg-[#F7F9F5] px-3.5 py-2 text-xs font-semibold text-[#173326] hover:bg-[#E6F4EC] focus-ring"
-                  >
-                    Check Equipment Slots
-                  </button>
                 </div>
               </div>
             </div>
@@ -310,103 +355,6 @@ export function FarmerDashboardView() {
         ) : null}
 
         {section === "harvest-planner" ? <HarvestPlannerView /> : null}
-
-        {section === "ai-intelligence" ? (
-          <div className="space-y-4 rounded-2xl border border-[#D7E2D8] bg-white p-6">
-            <span className="inline-block rounded-md border border-[#E7C67A] bg-[#FEF6E6] px-2.5 py-0.5 text-xs font-semibold text-[#6E4B0A]">
-              AI Feature Preview — Simulated Data, No Live AI
-            </span>
-            <h1 className="text-2xl font-bold text-[#103B2A]">
-              AI Harvest Intelligence Preview
-            </h1>
-            <p className="text-sm text-[#4A6355]">
-              “The farmer&apos;s preferred harvest period (14–18 Dec) overlaps with a
-              possible buyer collection window (15 Dec). Equipment availability
-              still requires confirmation.”
-            </p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-xl border border-[#9FD0B2] bg-[#E6F4EC] p-4">
-                <p className="text-xs font-bold text-[#103B2A]">
-                  Group Selling Concept (Sreepur Cluster)
-                </p>
-                <p className="mt-1 text-sm text-[#173326]">
-                  500 kg + 350 kg + 450 kg = <strong>1,300 kg</strong> combined supply
-                  toward a 1,200 kg wholesale order.
-                </p>
-              </div>
-              <div className="rounded-xl border border-[#D7E2D8] bg-[#F7F9F5] p-4">
-                <p className="text-xs font-bold text-[#103B2A]">
-                  Explainable AI Pipeline
-                </p>
-                <p className="mt-1 text-sm text-[#4A6355]">
-                  Farmer Input → Evidence → Constraints → Plan Comparison → Farmer
-                  Confirmation.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link
-                href="/demo/ai-intelligence"
-                className="inline-flex min-h-[42px] items-center rounded-xl bg-[#176B3A] px-5 py-2 text-xs font-semibold text-white hover:bg-[#103B2A] focus-ring"
-              >
-                Open Full AI Intelligence Center
-              </Link>
-              <Link
-                href="/demo/cooperative"
-                className="inline-flex min-h-[42px] items-center rounded-xl border border-[#176B3A] bg-white px-4 py-2 text-xs font-semibold text-[#176B3A] hover:bg-[#E6F4EC] focus-ring"
-              >
-                Inspect Cooperative Pooling View
-              </Link>
-            </div>
-          </div>
-        ) : null}
-
-        {section === "fairprice" ? (
-          <div className="space-y-4 rounded-2xl border border-[#D7E2D8] bg-white p-6">
-            <span className="inline-block rounded-md border border-[#E7C67A] bg-[#FEF6E6] px-2.5 py-0.5 text-xs font-semibold text-[#6E4B0A]">
-              Illustrative Demo — Simulated Data
-            </span>
-            <h1 className="text-2xl font-bold text-[#103B2A]">
-              FairPrice & Net Return Comparison
-            </h1>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {ILLUSTRATIVE_PLANS.slice(0, 2).map((plan) => (
-                <div
-                  key={plan.id}
-                  className="rounded-xl border border-[#D7E2D8] bg-[#F7F9F5] p-4"
-                >
-                  <p className="text-xs font-bold text-[#176B3A]">{plan.code}</p>
-                  <h2 className="text-base font-bold text-[#103B2A]">
-                    {tText(plan.title, language)}
-                  </h2>
-                  <p className="mt-2 text-2xl font-bold text-[#176B3A] tabular-nums">
-                    {formatBdt(plan.estimatedNet, language)} net
-                  </p>
-                  <p className="text-xs text-[#4A6355] tabular-nums">
-                    Gross {formatBdt(plan.grossSale, language)} − Expenses{" "}
-                    {formatBdt(plan.totalExpense, language)}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <StatusBadge
-                      state={plan.buyerState}
-                      label={tText(plan.buyerStateLabel, language)}
-                    />
-                    <StatusBadge
-                      state={plan.equipmentState}
-                      label={tText(plan.equipmentStateLabel, language)}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <Link
-              href="/demo/plans"
-              className="inline-flex min-h-[42px] items-center rounded-xl bg-[#176B3A] px-5 py-2 text-xs font-semibold text-white hover:bg-[#103B2A] focus-ring"
-            >
-              Open Full Plan Comparison & Chart
-            </Link>
-          </div>
-        ) : null}
 
         {section === "produce-listing" ? (
           <div className="space-y-6">
@@ -416,16 +364,20 @@ export function FarmerDashboardView() {
               className="rounded-2xl border border-[#D7E2D8] bg-white p-6"
             >
               <h1 className="text-xl font-bold text-[#103B2A]">
-                Publish Sample Produce Listing (Demo State)
+                {language === "bn"
+                  ? "বিক্রির জন্য ফসল যোগ করুন (নমুনা)"
+                  : "Post Produce Listing (Sample)"}
               </h1>
               <p className="mt-1 text-xs text-[#4A6355]">
-                Adds a fictional listing into temporary client-side marketplace state.
+                {language === "bn"
+                  ? "নমুনা হিসেবে মার্কেটপ্লেস তালিকায় ফসল যোগ করুন (সার্ভারে সংরক্ষিত নয়)।"
+                  : "Adds a sample listing into temporary local state."}
               </p>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 <div>
                   <label htmlFor="fl-crop" className="block text-xs font-semibold text-[#173326]">
-                    Crop
+                    {language === "bn" ? "ফসল" : "Crop"}
                   </label>
                   <select
                     id="fl-crop"
@@ -442,7 +394,7 @@ export function FarmerDashboardView() {
                 </div>
                 <div>
                   <label htmlFor="fl-qty" className="block text-xs font-semibold text-[#173326]">
-                    Quantity (kg)
+                    {language === "bn" ? "পরিমাণ (কেজি)" : "Quantity (kg)"}
                   </label>
                   <input
                     id="fl-qty"
@@ -458,7 +410,7 @@ export function FarmerDashboardView() {
                 </div>
                 <div>
                   <label htmlFor="fl-grade" className="block text-xs font-semibold text-[#173326]">
-                    Grade
+                    {language === "bn" ? "মান / গ্রেড" : "Grade"}
                   </label>
                   <select
                     id="fl-grade"
@@ -473,7 +425,7 @@ export function FarmerDashboardView() {
                 </div>
                 <div>
                   <label htmlFor="fl-min" className="block text-xs font-semibold text-[#173326]">
-                    Min BDT/kg
+                    {language === "bn" ? "সর্বনিম্ন দর (টাকা)" : "Min BDT/kg"}
                   </label>
                   <input
                     id="fl-min"
@@ -489,7 +441,7 @@ export function FarmerDashboardView() {
                 </div>
                 <div>
                   <label htmlFor="fl-max" className="block text-xs font-semibold text-[#173326]">
-                    Max BDT/kg
+                    {language === "bn" ? "সর্বোচ্চ দর (টাকা)" : "Max BDT/kg"}
                   </label>
                   <input
                     id="fl-max"
@@ -527,20 +479,22 @@ export function FarmerDashboardView() {
                   type="submit"
                   className="min-h-[42px] rounded-xl bg-[#176B3A] px-5 py-2 text-xs font-semibold text-white hover:bg-[#103B2A] focus-ring"
                 >
-                  Add Sample Produce Listing
+                  {language === "bn" ? "তালিকায় যোগ করুন" : "Add Sample Listing"}
                 </button>
                 <Link
                   href="/marketplace"
                   className="inline-flex min-h-[42px] items-center rounded-xl border border-[#D7E2D8] bg-[#F7F9F5] px-4 py-2 text-xs font-semibold text-[#173326] hover:bg-[#E6F4EC] focus-ring"
                 >
-                  View in Marketplace
+                  {tText(UI_COPY.nav.marketplace, language)}
                 </Link>
               </div>
             </form>
 
             <div className="rounded-2xl border border-[#D7E2D8] bg-white p-6">
               <h2 className="text-base font-bold text-[#103B2A]">
-                Active Sample Listings ({farmerListings.length})
+                {language === "bn"
+                  ? `সক্রিয় ফসল তালিকা (${farmerListings.length})`
+                  : `Active Sample Listings (${farmerListings.length})`}
               </h2>
               <div className="mt-3 space-y-2.5">
                 {farmerListings.map((item) => (
@@ -558,7 +512,8 @@ export function FarmerDashboardView() {
                       </p>
                     </div>
                     <span className="font-bold text-[#176B3A] tabular-nums">
-                      {item.indicativeMinBdt}–{item.indicativeMaxBdt} BDT/kg
+                      {item.indicativeMinBdt}–{item.indicativeMaxBdt}{" "}
+                      {language === "bn" ? "টাকা/কেজি" : "BDT/kg"}
                     </span>
                   </div>
                 ))}
@@ -571,13 +526,13 @@ export function FarmerDashboardView() {
           <div className="space-y-4 rounded-2xl border border-[#D7E2D8] bg-white p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h1 className="text-xl font-bold text-[#103B2A]">
-                Sample Buyer Offers
+                {tText(UI_COPY.nav.buyerOffers, language)}
               </h1>
               <Link
                 href="/demo/buyer"
                 className="text-xs font-semibold text-[#176B3A] hover:underline focus-ring rounded"
               >
-                Open Full Buyer View
+                {language === "bn" ? "সব ক্রেতা দেখুন" : "View All Buyer Offers"}
               </Link>
             </div>
 
@@ -593,16 +548,23 @@ export function FarmerDashboardView() {
                       <p className="text-sm font-bold text-[#103B2A]">
                         {tText(buyer.buyerName, language)}
                       </p>
-                      <p className="text-xs text-[#4A6355]">
+                      <p className="text-xs text-[#4A6355] tabular-nums">
                         {tText(buyer.cropLabel, language)} •{" "}
                         {formatKg(buyer.requiredVolumeKg, language)} •{" "}
-                        {formatBdt(buyer.indicativePricePerKg, language)}/kg
+                        {formatBdt(buyer.indicativePricePerKg, language)}/
+                        {language === "bn" ? "কেজি" : "kg"}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       <StatusBadge
                         state={sent ? "pending" : buyer.offerStatus}
-                        label={sent ? "Offer Sent (Demo)" : "Sample Demand"}
+                        label={
+                          sent
+                            ? tText(UI_COPY.common.offerSentPending, language)
+                            : language === "bn"
+                              ? "নমুনা চাহিদা"
+                              : "Sample Offer"
+                        }
                       />
                       <button
                         type="button"
@@ -610,7 +572,11 @@ export function FarmerDashboardView() {
                         onClick={() => sendSampleBuyerOffer(buyer.id)}
                         className="min-h-[36px] rounded-lg bg-[#176B3A] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 hover:bg-[#103B2A] focus-ring"
                       >
-                        {sent ? "Pending (Demo)" : "Send Offer (Demo)"}
+                        {sent
+                          ? language === "bn"
+                            ? "পাঠানো হয়েছে"
+                            : "Sent"
+                          : tText(UI_COPY.common.sendOffer, language)}
                       </button>
                     </div>
                   </div>
@@ -624,20 +590,20 @@ export function FarmerDashboardView() {
           <div className="space-y-4 rounded-2xl border border-[#D7E2D8] bg-white p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h1 className="text-xl font-bold text-[#103B2A]">
-                Equipment Booking Preview
+                {tText(UI_COPY.nav.equipment, language)}
               </h1>
               <Link
                 href="/demo/equipment"
                 className="text-xs font-semibold text-[#176B3A] hover:underline focus-ring rounded"
               >
-                Open Full Equipment Calendar
+                {language === "bn" ? "সব যন্ত্রপাতি দেখুন" : "View All Equipment"}
               </Link>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {DEMO_EQUIPMENT_ITEMS.map((eq) => {
-                const requested = (requestedEquipmentSlots[eq.id] ?? []).includes(
-                  "2026-12-16"
-                );
+                const requested = (
+                  requestedEquipmentSlots[eq.id] ?? []
+                ).includes("2026-12-16");
                 return (
                   <div
                     key={eq.id}
@@ -660,7 +626,13 @@ export function FarmerDashboardView() {
                       className="mt-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#176B3A] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60 hover:bg-[#103B2A] focus-ring"
                     >
                       <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                      {requested ? "Dec 16 Requested (Demo)" : "Request Dec 16 Sample Slot"}
+                      {requested
+                        ? language === "bn"
+                          ? "১৬ ডিসে অনুরোধকৃত"
+                          : "Dec 16 Requested"
+                        : language === "bn"
+                          ? "১৬ ডিসে ভাড়ার অনুরোধ"
+                          : "Request Dec 16 Slot"}
                     </button>
                   </div>
                 );
@@ -672,7 +644,7 @@ export function FarmerDashboardView() {
         {section === "notifications" ? (
           <div className="space-y-4 rounded-2xl border border-[#D7E2D8] bg-white p-6">
             <h1 className="text-xl font-bold text-[#103B2A]">
-              Notifications Preview (Static Demo)
+              {language === "bn" ? "বার্তা ও বিজ্ঞপ্তি (নমুনা)" : "Notifications (Sample)"}
             </h1>
             <div className="space-y-3">
               {FARMER_SAMPLE_NOTIFICATIONS.map((n) => (
@@ -711,7 +683,9 @@ export function FarmerDashboardView() {
             </h1>
             <dl className="mt-4 grid gap-4 rounded-xl border border-[#E6ECE7] bg-[#F7F9F5] p-4 text-sm sm:grid-cols-2">
               <div>
-                <dt className="text-xs text-[#4A6355]">Location</dt>
+                <dt className="text-xs text-[#4A6355]">
+                  {language === "bn" ? "এলাকা" : "Location"}
+                </dt>
                 <dd className="flex items-center gap-1 font-bold text-[#103B2A]">
                   <MapPin className="h-3.5 w-3.5 text-[#176B3A]" aria-hidden="true" />
                   {tText(SAMPLE_FARMER.upazila, language)},{" "}
@@ -719,21 +693,29 @@ export function FarmerDashboardView() {
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#4A6355]">Local Market</dt>
+                <dt className="text-xs text-[#4A6355]">
+                  {language === "bn" ? "স্থানীয় বাজার" : "Local Market"}
+                </dt>
                 <dd className="font-bold text-[#103B2A]">
                   {tText(SAMPLE_FARMER.localMarket, language)}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#4A6355]">Plot Size</dt>
+                <dt className="text-xs text-[#4A6355]">
+                  {language === "bn" ? "জমির পরিমাণ" : "Plot Size"}
+                </dt>
                 <dd className="font-bold text-[#103B2A] tabular-nums">
-                  {SAMPLE_FARMER.farmSizeDecimal} decimals
+                  {language === "bn"
+                    ? `${SAMPLE_FARMER.farmSizeDecimal} শতাংশ`
+                    : `${SAMPLE_FARMER.farmSizeDecimal} decimals`}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#4A6355]">Data Privacy Note</dt>
+                <dt className="text-xs text-[#4A6355]">
+                  {language === "bn" ? "তথ্য নোট" : "Preview Note"}
+                </dt>
                 <dd className="text-xs text-[#4A6355]">
-                  Fictional sample farmer only — no real personal data stored.
+                  {tText(UI_COPY.banners.illustrativeDemo, language)}
                 </dd>
               </div>
             </dl>

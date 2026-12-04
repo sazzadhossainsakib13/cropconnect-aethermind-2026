@@ -126,11 +126,15 @@ export function AiIntelligenceView() {
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               {tText(UI_COPY.banners.illustrativeDemo, language)}
             </span>
-            <h1 className="mt-3 text-2xl font-bold text-[#103B2A] sm:text-4xl">
-              {tText(UI_COPY.aiCenter.title, language)}
+            <h1 className="mt-3 text-2xl font-bold text-[#103B2A] sm:text-3xl">
+              {language === "bn"
+                ? "নমুনা ফসল ও বাজার বিশ্লেষণ"
+                : "Sample Crop & Return Preview"}
             </h1>
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#4A6355] sm:text-base">
-              {tText(UI_COPY.aiCenter.subtitle, language)}
+              {language === "bn"
+                ? "খরচ বাদ দিয়ে সম্ভাব্য নিট আয় ও যন্ত্রপাতির সময়সূচির নমুনা তুলনা।"
+                : "Illustrative net return comparison after harvest and transport expenses."}
             </p>
           </div>
 
@@ -139,13 +143,13 @@ export function AiIntelligenceView() {
               href="/demo/harvest"
               className="inline-flex min-h-[40px] items-center rounded-xl border border-[#D7E2D8] bg-[#F7F9F5] px-4 py-2 text-xs font-semibold text-[#173326] hover:bg-[#E6F4EC] focus-ring"
             >
-              {language === "bn" ? "ফসল তথ্য পরিবর্তন" : "Edit Scenario Inputs"}
+              {language === "bn" ? "ফসল পরিকল্পনা" : "Plan Making"}
             </Link>
             <Link
-              href="/demo/judge"
+              href="/dashboard/farmer"
               className="inline-flex min-h-[40px] items-center rounded-xl bg-[#176B3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#103B2A] focus-ring"
             >
-              {tText(UI_COPY.nav.startGuidedDemo, language)}
+              {tText(UI_COPY.nav.farmerDashboard, language)}
             </Link>
           </div>
         </div>

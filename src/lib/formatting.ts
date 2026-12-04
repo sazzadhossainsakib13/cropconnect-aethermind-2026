@@ -14,6 +14,12 @@ export function formatKg(weightKg: number, lang: Language = "en"): string {
   return lang === "bn" ? `${formatted} কেজি` : `${formatted} kg`;
 }
 
+export function formatCount(count: number, lang: Language = "en"): string {
+  return new Intl.NumberFormat(lang === "bn" ? "bn-BD" : "en-US", {
+    maximumFractionDigits: 0,
+  }).format(count);
+}
+
 export function formatDisplayDate(isoDate: string, lang: Language = "en"): string {
   const parsed = new Date(`${isoDate}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) {

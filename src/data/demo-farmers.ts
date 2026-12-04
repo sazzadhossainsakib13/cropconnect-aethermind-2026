@@ -1,6 +1,5 @@
 import type {
   FarmerProfile,
-  GuidedStepInfo,
   MarketPriceSnapshot,
 } from "@/types/demo";
 
@@ -101,81 +100,6 @@ export const MARKET_PRICE_SNAPSHOTS: MarketPriceSnapshot[] = [
     note: {
       en: "Sample regional demand reference",
       bn: "নমুনা আঞ্চলিক চাহিদার রেফারেন্স",
-    },
-  },
-];
-
-export const GUIDED_DEMO_STEPS: GuidedStepInfo[] = [
-  {
-    stepNumber: 1,
-    route: "/demo/farmer",
-    title: {
-      en: "Farmer Overview",
-      bn: "কৃষকের ড্যাশবোর্ড",
-    },
-    summary: {
-      en: "Review the sample Gazipur farmer's active tomato readiness, buyer offers, and equipment preview.",
-      bn: "গাজীপুরের নমুনা কৃষকের টমেটো প্রস্তুতি, ক্রেতার প্রস্তাব এবং যন্ত্রপাতির অবস্থা দেখুন।",
-    },
-  },
-  {
-    stepNumber: 2,
-    route: "/demo/harvest",
-    title: {
-      en: "Harvest Details",
-      bn: "ফসল তোলার তথ্য",
-    },
-    summary: {
-      en: "Inspect or adjust crop, 500 kg volume, Gazipur location, harvest window, and equipment needs.",
-      bn: "ফসল, ৫০০ কেজি পরিমাণ, গাজীপুরের অবস্থান, সময়সীমা এবং যন্ত্রপাতির চাহিদা যাচাই করুন।",
-    },
-  },
-  {
-    stepNumber: 3,
-    route: "/demo/plans",
-    title: {
-      en: "Compare Plans",
-      bn: "পরিকল্পনা তুলনা",
-    },
-    summary: {
-      en: "Compare Plan A (BDT 14,700 net) vs Plan B (BDT 14,000 net) including expenses and slot certainty.",
-      bn: "খরচ ও স্লট নিশ্চয়তাসহ প্ল্যান এ (১৪,৭০০ টাকা) বনাম প্ল্যান বি (১৪,০০০ টাকা) তুলনা করুন।",
-    },
-  },
-  {
-    stepNumber: 4,
-    route: "/demo/plans?view=selected",
-    title: {
-      en: "Select Plan",
-      bn: "প্ল্যান নির্বাচন",
-    },
-    summary: {
-      en: "Choose a selling plan to lock temporary UI state and inspect next coordination actions.",
-      bn: "একটি বিক্রয় পরিকল্পনা নির্বাচন করে পরবর্তী সমন্বয় ধাপ দেখুন।",
-    },
-  },
-  {
-    stepNumber: 5,
-    route: "/demo/buyer",
-    title: {
-      en: "Buyer Offer",
-      bn: "ক্রেতার প্রস্তাব",
-    },
-    summary: {
-      en: "Preview buyer demand cards and test an illustrative 'Send Offer' pending confirmation.",
-      bn: "ক্রেতার চাহিদা কার্ড দেখুন এবং নমুনা প্রস্তাব পাঠানোর ডেমো পরীক্ষা করুন।",
-    },
-  },
-  {
-    stepNumber: 6,
-    route: "/demo/equipment",
-    title: {
-      en: "Equipment Slot",
-      bn: "যন্ত্রপাতি সময়সূচি",
-    },
-    summary: {
-      en: "Review tractor, pump, harvester, and transport schedules and request a sample booking slot.",
-      bn: "ট্রাক্টর, পাম্প, হার্ভেস্টার ও পরিবহন ক্যালেন্ডার থেকে নমুনা স্লট বুকিং অনুরোধ করুন।",
     },
   },
 ];

@@ -47,7 +47,6 @@ export function PlanComparisonView() {
     harvestDraft,
     selectedPlanId,
     selectPlan,
-    setGuidedStep,
   } = useDemo();
   const [explanationOpen, setExplanationOpen] = useState(true);
 
@@ -60,7 +59,6 @@ export function PlanComparisonView() {
 
   const handleSelectPlan = (planId: "plan-a" | "plan-b" | "plan-c") => {
     selectPlan(planId);
-    setGuidedStep(4);
   };
 
   return (
@@ -176,7 +174,6 @@ export function PlanComparisonView() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/demo/buyer"
-              onClick={() => setGuidedStep(5)}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#176B3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#103B2A] focus-ring"
             >
               <Handshake className="h-3.5 w-3.5" aria-hidden="true" />
@@ -184,7 +181,6 @@ export function PlanComparisonView() {
             </Link>
             <Link
               href="/demo/equipment"
-              onClick={() => setGuidedStep(6)}
               className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#176B3A] bg-white px-4 py-2 text-xs font-semibold text-[#176B3A] hover:bg-[#F7F9F5] focus-ring"
             >
               <Truck className="h-3.5 w-3.5" aria-hidden="true" />

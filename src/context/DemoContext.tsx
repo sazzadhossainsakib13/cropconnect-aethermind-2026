@@ -4,6 +4,7 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -65,18 +66,18 @@ interface DemoContextValue {
   submitCustomerPurchaseRequest: (req: CustomerPurchaseRequest) => void;
   cooperativeJoined: boolean;
   setCooperativeJoined: (joined: boolean) => void;
-  guidedStep: number;
-  setGuidedStep: (step: number) => void;
-  guidedModeActive: boolean;
-  setGuidedModeActive: (active: boolean) => void;
   resetAllDemoState: () => void;
 }
 
 const DemoContext = createContext<DemoContextValue | undefined>(undefined);
 
 export function DemoProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en");
-  const [activeRole, setActiveRole] = useState<DemoRole | null>(null);
+  const [language, setLanguage] = useState<Language>("bn");
+  const [activeRole, setActiveRole] = useState<DemoRole | null>("farmer");
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
   const [harvestDraft, setHarvestDraft] = useState<HarvestPlanDraft>(
     DEFAULT_HARVEST_DRAFT
   );
@@ -107,8 +108,6 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     CustomerPurchaseRequest[]
   >(INITIAL_CUSTOMER_ORDERS);
   const [cooperativeJoined, setCooperativeJoined] = useState<boolean>(true);
-  const [guidedStep, setGuidedStep] = useState<number>(1);
-  const [guidedModeActive, setGuidedModeActive] = useState<boolean>(false);
 
   const toggleLanguage = useCallback(() => {
     setLanguage((prev) => (prev === "en" ? "bn" : "en"));
@@ -126,8 +125,6 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     setSavedProductIds(["prod-gazipur-tomato"]);
     setCustomerRequests(INITIAL_CUSTOMER_ORDERS);
     setCooperativeJoined(true);
-    setGuidedStep(1);
-    setGuidedModeActive(false);
   }, []);
 
   const enterDemoRole = useCallback(
@@ -282,10 +279,6 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       submitCustomerPurchaseRequest,
       cooperativeJoined,
       setCooperativeJoined,
-      guidedStep,
-      setGuidedStep,
-      guidedModeActive,
-      setGuidedModeActive,
       resetAllDemoState,
     }),
     [
@@ -317,8 +310,6 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       customerRequests,
       submitCustomerPurchaseRequest,
       cooperativeJoined,
-      guidedStep,
-      guidedModeActive,
       resetAllDemoState,
     ]
   );
